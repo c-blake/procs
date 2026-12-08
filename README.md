@@ -58,8 +58,8 @@ Such is true with almost any featureful program.  I have timed a basic process
 listing as taking about 57% the run-time of the C-based procps `ps`, though
 there are surely environments/configurations where `ps` can be faster.  Another
 performance-related thing this module can do which is rare-to-unique is to
-leverage snapshots of `/proc` that are acquired with as much parallelism as you
-want either just before a report or from a long time ago via the stand-alone
+leverage snapshots of `/proc`[^2] that are acquired with as much parallelism as
+you want either just before a report or from a long time ago via the stand-alone
 tool [`parc`](util/parc.c) or its [Nim cousin](util/parc.nim).
 
 ASAP mode
@@ -138,3 +138,17 @@ ms`, still 1.27X faster than stock Linux `ps`.  Also, things like `pgrep` and
 "average process" on a 4-core/20-core CPU, respectively.  `bench.sh` has more
 details and is something you can run on your own systems if you install
 [bu/](https://github.com/c-blake/bu).
+
+[^2]: `parc` ability is itself rare/unique in that archiver tools generally
+choke on reported 0-length `/proc` files.  This mess originates in Linux's
+original decision to expose dynamically generated `/proc` entries as ordinary
+regular files (`S_IFREG`), rather than introduce a distinct file type in the
+4-bit S_IFMT filetype space like S_IFGEN/DYN/QRY for generated/dynamic/query
+"files".  By the time the trouble became apparent, Linux's (defensible) "never
+break userspace" commitment had made the original design effectively permanent,
+leaving both kernel & userspace tools to live with resulting semantic [confusion
+indefinitely](https://lists.openwall.net/linux-kernel/2021/02/12/123).  The
+original design was likely motivated by Linux's desire to be compatible with
+existing userspace tools which would have had no idea what to do with `S_IFGEN`
+but might filter on `S_IFREG` to decide whether to use normal `read`s.  And so,
+the circle of violence continues... ;-)
