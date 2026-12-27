@@ -3,7 +3,7 @@
 [ -r "$HOME/.config/nimble/nimble.ini" ] &&
    . "$HOME/.config/nimble/nimble.ini" # MUST USE A="B" SYNTAX TO ASSIGN
 : "${u=$HOME/bin:${nimbleDir-$HOME/.nimble}/bin}"
-: "${e=env -i HOME=$HOME CLIGEN=/n PATH=/usr/local/bin:/usr/bin:$u}"
+: "${e=env -i HOME=$HOME CLIGEN=/dev/null PATH=/usr/local/bin:/usr/bin:$u}"
 : "${t=-k2 -o14 -n14 -m14 -uμs}" # These yield ~0.2..0.3% errors for me
 N="/dev/null"                 # This uses both bu/tails and bu/tim
 echo $(find /proc -maxdepth 1 -name '[1-9]*' -type d|tails -h1 -t1 -C1 -d '') |
